@@ -1,8 +1,6 @@
 # web.py
-# =========================================
-# Web interface for the DeepLang runtime
-# =========================================
 
+import os
 from flask import Flask, request, jsonify, render_template
 
 from lexer import Lexer
@@ -12,7 +10,7 @@ from compiler import Compiler
 from vm import VM
 
 app = Flask(__name__)
-vm = VM()   # persistent VM (state survives between runs)
+vm = VM()
 
 
 @app.route("/")
@@ -29,7 +27,6 @@ def run_code():
 
         source = data["code"]
 
-        # ---- pipeline ----
         tokens = Lexer(source).tokenize()
         ast = Parser(tokens).parse()
         ast = Optimizer().optimize(ast)
@@ -43,4 +40,5 @@ def run_code():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
